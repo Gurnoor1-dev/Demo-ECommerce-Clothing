@@ -29,7 +29,7 @@ export default function Cart() {
   const [address,setAddress]=useState({name:"",phone:"",line1:"",line2:"",city:"",state:"",postalCode:""});
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
-  const lines = useMemo(() => items.map(line => ({ ...line, product: catalog.find(p => p.slug === line.slug) })).filter(line => line.product), [items]);
+  const lines = useMemo(() => items.map(line => ({ ...line, product: catalog.find(p => p.slug === line.slug) })).filter(line => line.product), [items,catalog]);
   const subtotal = lines.reduce((sum, line) => sum + line.product!.price * line.quantity, 0);
 
   async function checkout() {
