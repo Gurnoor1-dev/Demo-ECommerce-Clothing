@@ -34,7 +34,7 @@ export async function PATCH(request: Request) {
   const { orderId,status,trackingCode } = parsed.data;
   const result = await db.query(
     `update public.orders set status=$1,tracking_code=coalesce($2,tracking_code),updated_at=now()
-       where id=$3 and not (payment_status='PENDING' and $1='DELIVERED')
+       where id=$3 and not (payment_status='PENDING' and $1 in ('CONFIRMED','PROCESSING','PACKED','SHIPPED','OUT_FOR_DELIVERY','DELIVERED','CANCELLED'))
        returning order_number,status`,
     [status,trackingCode || null,orderId],
   );
