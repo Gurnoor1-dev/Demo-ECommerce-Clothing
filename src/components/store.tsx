@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, X, ShoppingBag, UserRound, ArrowUpRight } from "lucide-react";
-import { products } from "@/lib/catalog";
+import type { CatalogProduct } from "@/lib/catalog";
 import { useCart } from "@/components/cart-provider";
 
 const navItems = ["Men", "Women", "Teens", "Kids", "Shoes"];
@@ -32,13 +32,13 @@ export function Header() {
   </>;
 }
 
-export function Catalog({items=products}:{items?:typeof products}) {
+export function Catalog({items=[]}:{items?:CatalogProduct[]}) {
   const { add } = useCart();
   return <div className="grid">{items.map(p=><article className="product" key={p.slug}>
     <Link href={"/product/"+p.slug} className="product-image-link"><div className="photo"><img src={p.image} alt={p.name}/>{p.stock===0&&<span className="sold-out">SOLD OUT</span>}</div></Link>
     <div className="product-meta"><div><Link href={"/product/"+p.slug} className="product-name">{p.name}</Link><p className="muted product-category">{p.category}</p></div><span className="product-price">₹{p.price.toLocaleString("en-IN")}</span></div>
-    <button type="button" className="quick-add" disabled={!p.stock} onClick={() => add(p.slug, p.sizes[0])}><ShoppingBag size={14}/>{p.stock ? "Quick add" : "Sold out"}</button>
+    <button type="button" className="quick-add" disabled={!p.stock} onClick={() => add(p.slug, p.variants?.find(v=>v.stock>0)?.size || p.sizes[0])}><ShoppingBag size={14}/>{p.stock ? "Quick add" : "Sold out"}</button>
   </article>)}</div>;
 }
 
-export function Footer() { return <footer className="footer"><div className="container"><b className="serif footer-brand">GURNOOR</b><p>Considered pieces. Everyday expression.</p><div className="footer-links"><Link href="/about">Our story</Link><Link href="/contact">Contact</Link><Link href="/orders/track">Track order</Link></div><p className="footer-copy">© GURNOOR · Demo fashion storefront</p></div></footer>; }
+export function Footer() { return <footer className="footer"><div className="container"><b className="serif footer-brand">GURNOOR</b><p>Considered pieces. Everyday expression.</p><div className="footer-links"><Link href="/about">Our story</Link><Link href="/contact">Contact</Link><Link href="/account">My account</Link></div><p className="footer-copy">© GURNOOR · Demo fashion storefront</p></div></footer>; }
