@@ -1,4 +1,44 @@
-import Link from "next/link";import {products} from "@/lib/catalog";
-export function Header(){return <header className="site-header"><div className="container" style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><nav className="nav-cats" style={{display:"flex",gap:22}}>{["Men","Women","Teens","Kids","Shoes"].map(c=><Link className="nav-link" key={c} href={"/shop/"+c.toLowerCase()}>{c}</Link>)}</nav><Link className="serif" href="/" style={{fontSize:26,fontWeight:800,letterSpacing:".15em"}}>GURNOOR</Link><Link href="/cart" className="nav-link">BAG (0)</Link></div></header>}
-export function Catalog({items=products}:{items?:typeof products}){return <div className="grid">{items.map(p=><Link className="product" key={p.slug} href={"/product/"+p.slug}><div className="photo"><img src={p.image} alt={p.name}/>{p.stock===0&&<span style={{position:"absolute",top:12,left:12,background:"white",padding:8,fontSize:9}}>SOLD OUT</span>}</div><div style={{display:"flex",justifyContent:"space-between",gap:8,paddingTop:12,fontSize:13}}><span>{p.name}</span><span>₹{p.price.toLocaleString("en-IN")}</span></div><p className="muted" style={{fontSize:11,marginTop:5}}>{p.category}</p></Link>)}</div>}
-export function Footer(){return <footer className="footer"><div className="container"><b className="serif" style={{fontSize:30,letterSpacing:".15em"}}>GURNOOR</b><p>Considered pieces. Everyday expression.</p><div style={{display:"flex",gap:25,fontSize:12,marginTop:30}}><Link href="/about">Our story</Link><Link href="/contact">Contact</Link><Link href="/orders/track">Track order</Link></div><p style={{fontSize:10,color:"#aaa",marginTop:40}}>© GURNOOR · Demo fashion storefront</p></div></footer>}
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { Menu, X, ShoppingBag, UserRound, ArrowUpRight } from "lucide-react";
+import { products } from "@/lib/catalog";
+import { useCart } from "@/components/cart-provider";
+
+const navItems = ["Men", "Women", "Teens", "Kids", "Shoes"];
+
+export function Header() {
+  const [open, setOpen] = useState(false);
+  const { count } = useCart();
+  return <>
+    <header className="site-header">
+      <div className="container header-inner">
+        <button className="icon-button menu-trigger" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? <X size={20}/> : <Menu size={20}/>}</button>
+        <nav className="nav-cats desktop-nav">{navItems.map(c => <Link className="nav-link" key={c} href={"/shop/" + c.toLowerCase()}>{c}</Link>)}</nav>
+        <Link className="serif brand-mark" href="/">GURNOOR</Link>
+        <div className="header-actions">
+          <Link href="/account" className="icon-button account-link" aria-label="Account"><UserRound size={19}/></Link>
+          <Link href="/cart" className="bag-link" aria-label={`Shopping bag, ${count} items`}><ShoppingBag size={19}/><span className="bag-label">Bag</span><span className="bag-count">{count}</span></Link>
+        </div>
+      </div>
+    </header>
+    <div className={open ? "mobile-scrim visible" : "mobile-scrim"} onClick={() => setOpen(false)} aria-hidden="true"/>
+    <aside className={open ? "mobile-sidebar open" : "mobile-sidebar"} aria-hidden={!open}>
+      <div className="sidebar-top"><span className="eyebrow">Explore GURNOOR</span><button className="icon-button" aria-label="Close navigation" onClick={() => setOpen(false)}><X size={20}/></button></div>
+      <nav className="sidebar-nav">{navItems.map((c, i) => <Link key={c} href={"/shop/" + c.toLowerCase()} onClick={() => setOpen(false)}><span>0{i+1}</span>{c}<ArrowUpRight size={17}/></Link>)}</nav>
+      <div className="sidebar-bottom"><Link href="/about" onClick={() => setOpen(false)}>Our story</Link><Link href="/contact" onClick={() => setOpen(false)}>Contact</Link><Link href="/account" onClick={() => setOpen(false)}>My account</Link></div>
+    </aside>
+  </>;
+}
+
+export function Catalog({items=products}:{items?:typeof products}) {
+  const { add } = useCart();
+  return <div className="grid">{items.map(p=><article className="product" key={p.slug}>
+    <Link href={"/product/"+p.slug} className="product-image-link"><div className="photo"><img src={p.image} alt={p.name}/>{p.stock===0&&<span className="sold-out">SOLD OUT</span>}</div></Link>
+    <div className="product-meta"><div><Link href={"/product/"+p.slug} className="product-name">{p.name}</Link><p className="muted product-category">{p.category}</p></div><span className="product-price">₹{p.price.toLocaleString("en-IN")}</span></div>
+    <button type="button" className="quick-add" disabled={!p.stock} onClick={() => add(p.slug, p.sizes[0])}><ShoppingBag size={14}/>{p.stock ? "Quick add" : "Sold out"}</button>
+  </article>)}</div>;
+}
+
+export function Footer() { return <footer className="footer"><div className="container"><b className="serif footer-brand">GURNOOR</b><p>Considered pieces. Everyday expression.</p><div className="footer-links"><Link href="/about">Our story</Link><Link href="/contact">Contact</Link><Link href="/orders/track">Track order</Link></div><p className="footer-copy">© GURNOOR · Demo fashion storefront</p></div></footer>; }
