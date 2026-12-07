@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   if (!keyId || !keySecret) return Response.json({ error: "Online checkout is not configured yet." }, { status: 503 });
 
   const orderId = randomUUID();
-  const orderNumber = `GR-${Date.now().toString(36).toUpperCase()}`;
+  const orderNumber = `GR-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0,6).toUpperCase()}`;
   const client = await db.connect();
   let amountPaise = 0;
   try {
