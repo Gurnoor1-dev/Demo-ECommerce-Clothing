@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import Script from "next/script";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Header, Footer } from "@/components/store";
 import { useCart } from "@/components/cart-provider";
-import { products } from "@/lib/catalog";
+import { products, type CatalogProduct } from "@/lib/catalog";
 
 declare global {
   interface Window {
@@ -20,10 +20,16 @@ declare global {
 
 export default function Cart() {
   const { items, ready, setQuantity, remove, clear } = useCart();
+  const [catalog,setCatalog]=useState<CatalogProduct[]>(products);
+  useEffect(()=>{
+    fetch("/api/products").then(async r=>r.ok?r.json():null).then(data=>{
+      if(data?.products)setCatalog(data.products.map((p:CatalogProduct & {variants:{size:string;stock:number}[];price:number|string;stock:number|string})=>({...p,price:Number(p.price),stock:Number(p.stock),sizes:p.variants.map(v=>v.size)})));
+    }).catch(()=>undefined);
+  },[]);
   const [address,setAddress]=useState({name:"",phone:"",line1:"",line2:"",city:"",state:"",postalCode:""});
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
-  const lines = useMemo(() => items.map(line => ({ ...line, product: products.find(p => p.slug === line.slug) })).filter(line => line.product), [items]);
+  const lines = useMemo(() => items.map(line => ({ ...line, product: catalog.find(p => p.slug === line.slug) })).filter(line => line.product), [items]);
   const subtotal = lines.reduce((sum, line) => sum + line.product!.price * line.quantity, 0);
 
   async function checkout() {
