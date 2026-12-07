@@ -1,5 +1,4 @@
 import { createAuthClient } from "better-auth/react";
 
-export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_SITE_URL || undefined,
-});
+// Same-origin by default: this keeps Preview deployments on their own host.
+export const authClient = createAuthClient();
