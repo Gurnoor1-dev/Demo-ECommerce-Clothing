@@ -72,6 +72,13 @@ create table if not exists public.audit_logs (
 );
 create index if not exists audit_logs_created_idx on public.audit_logs(created_at desc);
 
+create table if not exists public."rateLimit" (
+  id text primary key, key text not null unique, count integer not null default 0,
+  "lastRequest" bigint not null
+);
+alter table public."rateLimit" enable row level security;
+revoke all on public."rateLimit" from anon, authenticated;
+
 alter table public."user" enable row level security;
 alter table public.session enable row level security;
 alter table public.account enable row level security;
