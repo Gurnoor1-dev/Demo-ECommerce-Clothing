@@ -28,5 +28,9 @@ export function isSameOrigin(request: Request) {
     "http://localhost:3000",
     "https://demo-ecommerce-clothing.vercel.app",
   ].filter(Boolean));
-  return allowed.has(origin);
+  if (allowed.has(origin)) return true;
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" && parsed.hostname.startsWith("demo-ecommerce-clothing-") && parsed.hostname.endsWith(".vercel.app");
+  } catch { return false; }
 }
