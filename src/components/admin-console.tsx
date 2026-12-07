@@ -101,6 +101,8 @@ export function AdminConsole({adminName}:{adminName:string}) {
     if(r.ok)await load();
   }
 
+  const activeOrder=orders.find(o=>o.id===selectedOrder);
+
   async function createProduct(event:React.FormEvent<HTMLFormElement>){
     event.preventDefault();setMessage("");
     const variants=newProduct.sizes.split(",").map(size=>({size:size.trim(),stock:Number(newProduct.stock)})).filter(v=>v.size);
