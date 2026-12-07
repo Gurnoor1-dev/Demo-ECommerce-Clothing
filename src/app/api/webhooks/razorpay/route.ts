@@ -18,16 +18,21 @@ export async function POST(request: Request) {
   let event: { event?: string; payload?: { payment?: { entity?: { id?: string; order_id?: string } }; order?: { entity?: { id?: string } } } };
   try { event = JSON.parse(body); } catch { return Response.json({ error: "Invalid payload." }, { status: 400 }); }
   const payment = event.payload?.payment?.entity;
-  const razorpayOrderId = payment?.order_id || event.payload?.order?.entity?.id;
+  const orderEntity = event.payload?.order?.entity;
+  const razorpayOrderId = payment?.order_id || orderEntity?.id;
   if (!razorpayOrderId) return Response.json({ received: true });
 
   if (event.event === "payment.captured" || event.event === "order.paid") {
-    await db.query(
-      `update public.orders set payment_status='PAID',status=case when status='PLACED' then 'CONFIRMED' else status end,
-       razorpay_payment_id=coalesce($1,razorpay_payment_id),updated_at=now()
-       where razorpay_order_id=$2 and payment_status='PENDING'`,
-      [payment?.id || null,razorpayOrderId],
-    );
+    const paidAmount = payment?.amount ?? orderEntity?.amount_paid;
+    const currency = payment?.currency ?? orderEntity?.currency;
+    if (typeof paidAmount === "number" && currency === "INR") {
+      await db.query(
+        `update public.orders set payment_status='PAID',status=case when status='PLACED' then 'CONFIRMED' else status end,
+         razorpay_payment_id=coalesce($1,razorpay_payment_id),updated_at=now()
+         where razorpay_order_id=$2 and amount_paise=$3 and currency=$4 and payment_status='PENDING'`,
+        [payment?.id || null,razorpayOrderId,paidAmount,currency],
+      );
+    }
   } else if (event.event === "payment.failed") {
     const client = await db.connect();
     try {
