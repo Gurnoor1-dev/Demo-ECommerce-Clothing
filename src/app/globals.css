@@ -161,3 +161,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:700px){.container{width:calc(100% - 32px)}.site-header{height:66px}.brand-mark{font-size:21px}.header-actions{gap:10px}.bag-label{display:none}.account-link{display:none}.mobile-scrim{top:66px}.mobile-sidebar{padding:22px 22px 28px}.product-detail{grid-template-columns:1fr;padding-top:18px;gap:25px}.detail-image img{aspect-ratio:4/4.5}.detail-info{position:static;padding:5px 0 20px}.detail-title{font-size:43px}.cart-page{padding:50px 0 70px}.cart-layout{grid-template-columns:1fr;gap:30px}.cart-summary{position:static}.cart-line{grid-template-columns:95px 1fr 26px;gap:13px}.cart-product-name{font-size:15px}.footer{padding:50px 0;margin-top:65px}.footer-links{gap:18px;flex-wrap:wrap}.admin-container{width:calc(100% - 28px);padding-top:26px}.admin-top{padding:14px}.admin-top-actions{gap:10px}.admin-top-actions .muted{display:none}.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-columns{grid-template-columns:1fr}.inventory-adjust{grid-template-columns:1fr 1fr}.account-page{padding-top:45px}.customer-order{align-items:flex-start;flex-direction:column}.admin-list-row{grid-template-columns:1fr auto}.admin-list-row>.status{display:none}}
 @media(max-width:420px){.grid{gap:25px 12px}.product-meta{font-size:12px;flex-direction:column;gap:4px}.product-price{font-size:12px}.photo{aspect-ratio:3/4}.quick-add{font-size:9px}.cart-line{grid-template-columns:82px 1fr 24px}.cart-product-name{font-size:14px}.barcode-search{grid-template-columns:1fr}.inventory-adjust{grid-template-columns:1fr}.admin-tabs button{padding:12px 13px}.admin-intro{align-items:start;flex-direction:column}.account-heading{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.barcode-video{display:block;width:min(100%,520px);max-height:340px;background:#111;object-fit:cover;margin:18px 0}
+.barcode-label{display:grid;justify-items:center;gap:10px;max-width:360px;margin:28px auto 0;padding:20px;border:1px dashed #aaa;background:#fff;text-align:center}
+.barcode-label svg{max-width:100%;height:auto}
+.barcode-label p{margin:0;font-size:11px}
+@media print{
+  body *{visibility:hidden!important}
+  .barcode-label,.barcode-label *{visibility:visible!important}
+  .barcode-label{position:absolute;left:0;top:0;width:100%;max-width:100%;border:0;margin:0;padding:24px}
+  .barcode-label .btn{display:none!important}
+}
