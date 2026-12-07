@@ -1,1 +1,6 @@
-import Link from "next/link";import {Header,Footer} from "@/components/store";export default function Account(){return <><Header/><main className="container" style={{padding:"90px 0",minHeight:400}}><p className="eyebrow">Your GURNOOR space</p><h1 className="serif" style={{fontSize:60}}>Welcome back.</h1><p className="muted">Customer sign-in and saved-order dashboard are planned for the next iteration.</p><Link className="btn" href="/orders/track">Track an order</Link></main><Footer/></>};
+import { Header, Footer } from "@/components/store";
+import { CustomerDashboard } from "@/components/customer-dashboard";
+
+export default function AccountPage() {
+  return <><Header/><main className="container account-page"><CustomerDashboard /></main><Footer/></>;
+}
