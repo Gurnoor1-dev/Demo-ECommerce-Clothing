@@ -18,13 +18,14 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 export const auth = betterAuth({
   appName: "GURNOOR",
-  baseURL: process.env.BETTER_AUTH_URL || siteUrl,
+  baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
   database: authPool,
   trustedOrigins: [
     siteUrl,
     "http://localhost:3000",
     "https://demo-ecommerce-clothing.vercel.app",
+    "https://*.vercel.app",
   ],
   emailAndPassword: {
     enabled: true,
