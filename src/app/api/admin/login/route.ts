@@ -1,1 +1,10 @@
-import {NextResponse} from "next/server";import {createHmac,timingSafeEqual} from "node:crypto";export async function POST(req:Request){const{password}=await req.json();const secret=process.env.ADMIN_SESSION_SECRET;if(!secret||secret.length<32||!process.env.ADMIN_PASSWORD)return NextResponse.json({error:"Admin credentials are not configured."},{status:503});const a=Buffer.from(String(password||"")),b=Buffer.from(process.env.ADMIN_PASSWORD);if(a.length!==b.length||!timingSafeEqual(a,b))return NextResponse.json({error:"Incorrect password."},{status:401});const value="admin",sig=createHmac("sha256",secret).update(value).digest("hex"),r=NextResponse.json({ok:true});r.cookies.set("gurnoor_admin",value+"."+sig,{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"strict",path:"/",maxAge:28800});return r}
+import { NextResponse } from "next/server";
+
+// Legacy password-cookie authentication has been retired.
+// Use the Better Auth email/password flow at /admin/login.
+export function POST() {
+  return NextResponse.json(
+    { error: "Legacy admin login is disabled. Sign in with Better Auth." },
+    { status: 410 },
+  );
+}
