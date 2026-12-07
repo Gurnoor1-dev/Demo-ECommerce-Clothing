@@ -21,13 +21,16 @@ export function AuthForm({ mode, admin = false }: Props) {
     setError("");
     setBusy(true);
     try {
+      const requested = new URLSearchParams(window.location.search).get("callbackURL");
+      const safeNext = requested && requested.startsWith("/") && !requested.startsWith("//") ? requested : null;
+      const destination = admin ? "/admin" : safeNext || "/account";
       const result = isSignup
         ? await authClient.signUp.email({ name: name.trim(), email: email.trim(), password, callbackURL: "/account" })
-        : await authClient.signIn.email({ email: email.trim(), password, callbackURL: admin ? "/admin" : "/account" });
+        : await authClient.signIn.email({ email: email.trim(), password, callbackURL: destination });
       if (result.error) {
         setError(result.error.message || "Authentication failed. Please try again.");
       } else {
-        router.replace(admin ? "/admin" : "/account");
+        router.replace(isSignup ? "/account" : destination);
         router.refresh();
       }
     } catch {
