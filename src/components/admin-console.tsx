@@ -46,6 +46,7 @@ export function AdminConsole({adminName}:{adminName:string}) {
         fetch("/api/admin/products").then(x=>x.json()),
         fetch("/api/admin/inventory").then(x=>x.json()),
         fetch("/api/admin/orders").then(x=>x.json()),
+        fetch("/api/admin/customers").then(x=>x.json()),
       ]);
       if(o.error||p.error||i.error||r.error||c.error) throw new Error(o.error||p.error||i.error||r.error||c.error);
       setOverview(o);setProducts(p.products||[]);setInventory(i.inventory||[]);setOrders(r.orders||[]);setCustomers(c.customers||[]);
