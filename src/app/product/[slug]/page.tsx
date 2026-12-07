@@ -1,1 +1,14 @@
-import {Header,Footer} from "@/components/store";import {products} from "@/lib/catalog";export default async function ProductPage({params}:{params:Promise<{slug:string}>}){const{slug}=await params;const p=products.find(x=>x.slug===slug);if(!p)return <><Header/><main className="container">Product not found.</main></>;return <><Header/><main className="container" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:55,paddingTop:55}}><img src={p.image} alt={p.name} style={{width:"100%",maxHeight:760,objectFit:"cover"}}/><div style={{paddingTop:45}}><p className="eyebrow muted">{p.category}</p><h1 className="serif" style={{fontSize:48}}>{p.name}</h1><h3>₹{p.price.toLocaleString("en-IN")}</h3><p className="muted" style={{lineHeight:1.9}}>{p.description}</p><p className="eyebrow">Available sizes</p><p>{p.sizes.join(" · ")}</p><p className="muted">{p.stock?`${p.stock} in stock`:"Sold out"}</p><button className="btn" disabled={!p.stock} style={{width:"100%",opacity:p.stock?1:.4}}>Add to bag</button><p className="muted" style={{fontSize:11}}>Demo catalogue item · SKU {p.sku}</p></div></main><Footer/></>}
+import { notFound } from "next/navigation";
+import { Header, Footer } from "@/components/store";
+import ProductActions from "@/components/product-actions";
+import { products } from "@/lib/catalog";
+
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const p = products.find(x => x.slug === slug);
+  if (!p) notFound();
+  return <><Header/><main className="container product-detail">
+    <div className="detail-image"><img src={p.image} alt={p.name}/></div>
+    <section className="detail-info"><p className="eyebrow muted">{p.category} / GURNOOR essentials</p><h1 className="serif detail-title">{p.name}</h1><h2 className="detail-price">₹{p.price.toLocaleString("en-IN")}</h2><p className="muted detail-description">{p.description}</p><ProductActions slug={p.slug} sizes={p.sizes} stock={p.stock}/><p className="muted sku-note">SKU {p.sku} · Barcode {p.barcode}</p></section>
+  </main><Footer/></>;
+}
