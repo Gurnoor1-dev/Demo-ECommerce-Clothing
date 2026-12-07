@@ -40,12 +40,12 @@ Do not use the old `ADMIN_PASSWORD` or `gurnoor_admin` cookie system; it has bee
 - Email/password registration and sign-in with Better Auth, secure server sessions and database-backed rate limiting.
 - Customer dashboard and database-backed order history.
 - Product and size-level stock data seeded from the demo catalogue.
-- Admin overview, product creation, size-level stock adjustments, order status/tracking updates and barcode/SKU lookup.
+- Admin overview, product creation, size-level stock adjustments, order status/tracking updates, customer directory, camera barcode scanning, barcode/SKU lookup and printable Code 128 labels.
 - Razorpay order creation with server-side price/stock checks, stock reservation, payment-signature verification and webhook handling for captured/failed payments.
 - Cart remains device-local until checkout; checkout requires sign-in.
 
 ## Remaining setup / verification
 - Add Razorpay Test Mode credentials and configure the Razorpay webhook URL as `https://demo-ecommerce-clothing.vercel.app/api/webhooks/razorpay`, subscribing to `payment.captured`, `payment.failed`, and `order.paid`.
 - Set `ADMIN_EMAIL` to the intended admin email before creating that account.
-- Camera-based barcode scanning, printable barcode labels, email delivery notifications, refunds, abandoned-payment reservation expiry and production operational monitoring are not yet implemented.
+- Email delivery notifications, refunds, automated abandoned-payment reservation expiry and production operational monitoring are not yet implemented.
 - Run end-to-end tests with Razorpay Test Mode before accepting any real payments. No independent security audit or production-readiness certification is claimed.
