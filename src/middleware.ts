@@ -1,43 +1,20 @@
+import { getSessionCookie } from "better-auth/cookies";
 import { NextRequest, NextResponse } from "next/server";
 
-async function isValidAdminCookie(value: string, secret: string): Promise<boolean> {
-  const [role, signature, ...extra] = value.split(".");
-  if (role !== "admin" || !signature || extra.length > 0 || !/^[a-f0-9]{64}$/i.test(signature)) {
-    return false;
+export function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  if (pathname === "/admin/login" || pathname.startsWith("/admin/login/")) {
+    return NextResponse.next();
   }
 
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["verify"],
-  );
-
-  const signatureBytes = new Uint8Array(
-    signature.match(/.{2}/g)!.map((byte) => Number.parseInt(byte, 16)),
-  );
-
-  return crypto.subtle.verify(
-    "HMAC",
-    key,
-    signatureBytes,
-    new TextEncoder().encode(role),
-  );
-}
-
-export async function middleware(req: NextRequest) {
-  const path = req.nextUrl.pathname;
-
-  if (path.startsWith("/admin") && !path.startsWith("/admin/login")) {
-    const cookie = req.cookies.get("gurnoor_admin")?.value ?? "";
-    const secret = process.env.ADMIN_SESSION_SECRET;
-
-    if (!secret || !cookie || !(await isValidAdminCookie(cookie, secret))) {
-      return NextResponse.redirect(new URL("/admin/login", req.url));
-    }
+  if (!getSessionCookie(request)) {
+    const url = new URL("/admin/login", request.url);
+    url.searchParams.set("next", pathname);
+    return NextResponse.redirect(url);
   }
 
+  // Cookie presence is only a fast gate. The admin page and every admin API
+  // verify the actual Better Auth session and role on the Node.js server.
   return NextResponse.next();
 }
 
