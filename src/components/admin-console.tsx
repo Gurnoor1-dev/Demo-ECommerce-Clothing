@@ -8,10 +8,11 @@ import { authClient } from "@/lib/auth-client";
 type Overview = { orders:{total:number;paid:number;active:number}; products:{total:number}; customers:{total:number}; inventory:{units:number;out_of_stock:number} };
 type Product = { id:string;name:string;sku:string;barcode:string;category:string;price:number;variants:{id:string;size:string;stock:number}[] };
 type Inventory = { variant_id:string;name:string;sku:string;barcode:string;size:string;stock:number };
+type Customer = {id:string;name:string;email:string;joined_at:string;order_count:number;lifetime_paid_paise:number;last_order_at:string|null};
 type Order = { id:string;order_number:string;status:string;payment_status:string;amount_paise:number;customer_name:string;customer_email:string;items:{name:string;sku:string;size:string;quantity:number}[];tracking_code:string|null };
 type BarcodeProduct = {name:string;sku:string;barcode:string;size:string;stock:number};
 
-const tabs=["Overview","Products","Inventory","Orders","Barcode"] as const;
+const tabs=["Overview","Products","Inventory","Orders","Customers","Barcode"] as const;
 type Tab=(typeof tabs)[number];
 
 export function AdminConsole({adminName}:{adminName:string}) {
@@ -20,6 +21,7 @@ export function AdminConsole({adminName}:{adminName:string}) {
   const [products,setProducts]=useState<Product[]>([]);
   const [inventory,setInventory]=useState<Inventory[]>([]);
   const [orders,setOrders]=useState<Order[]>([]);
+  const [customers,setCustomers]=useState<Customer[]>([]);
   const [barcode,setBarcode]=useState("");
   const [barcodeResult,setBarcodeResult]=useState<Inventory[]|null>(null);
   const [barcodeProduct,setBarcodeProduct]=useState<BarcodeProduct|null>(null);
@@ -39,14 +41,14 @@ export function AdminConsole({adminName}:{adminName:string}) {
   const load=useCallback(async()=>{
     setBusy(true);setMessage("");
     try{
-      const [o,p,i,r]=await Promise.all([
+      const [o,p,i,r,c]=await Promise.all([
         fetch("/api/admin/overview").then(x=>x.json()),
         fetch("/api/admin/products").then(x=>x.json()),
         fetch("/api/admin/inventory").then(x=>x.json()),
         fetch("/api/admin/orders").then(x=>x.json()),
       ]);
-      if(o.error||p.error||i.error||r.error) throw new Error(o.error||p.error||i.error||r.error);
-      setOverview(o);setProducts(p.products||[]);setInventory(i.inventory||[]);setOrders(r.orders||[]);
+      if(o.error||p.error||i.error||r.error||c.error) throw new Error(o.error||p.error||i.error||r.error||c.error);
+      setOverview(o);setProducts(p.products||[]);setInventory(i.inventory||[]);setOrders(r.orders||[]);setCustomers(c.customers||[]);
       if(!selectedOrder&&r.orders?.[0]){setSelectedOrder(r.orders[0].id);setOrderStatus(r.orders[0].status);setTracking(r.orders[0].tracking_code||"");}
     }catch(e){setMessage(e instanceof Error?e.message:"Unable to load admin data.");}
     finally{setBusy(false);}
@@ -118,6 +120,7 @@ export function AdminConsole({adminName}:{adminName:string}) {
       {tab==="Products"&&<div className="admin-columns"><section className="card admin-panel"><h2 className="serif">Product catalogue</h2>{products.map(p=><div className="admin-list-row" key={p.id}><div><b>{p.name}</b><p className="muted">{p.sku} · {p.category} · ₹{Number(p.price).toLocaleString("en-IN")}</p></div><span className="status">{p.variants.reduce((n,v)=>n+v.stock,0)} units</span></div>)}</section><form className="card admin-panel admin-form" onSubmit={createProduct}><h2 className="serif">Add a product</h2><input className="field" placeholder="Product name" value={newProduct.name} onChange={e=>setNewProduct({...newProduct,name:e.target.value,slug:e.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")})} required/><input className="field" placeholder="SKU" value={newProduct.sku} onChange={e=>setNewProduct({...newProduct,sku:e.target.value})} required/><input className="field" placeholder="Barcode" value={newProduct.barcode} onChange={e=>setNewProduct({...newProduct,barcode:e.target.value})} required/><input className="field" placeholder="Price (INR)" type="number" min="0" step="0.01" value={newProduct.price} onChange={e=>setNewProduct({...newProduct,price:e.target.value})} required/><select className="field" value={newProduct.category} onChange={e=>setNewProduct({...newProduct,category:e.target.value})}>{["Men","Women","Teens","Kids","Shoes","Accessories"].map(c=><option key={c}>{c}</option>)}</select><input className="field" placeholder="Image URL" value={newProduct.image} onChange={e=>setNewProduct({...newProduct,image:e.target.value})}/><textarea className="field" placeholder="Description" value={newProduct.description} onChange={e=>setNewProduct({...newProduct,description:e.target.value})}/><input className="field" placeholder="Sizes, comma separated" value={newProduct.sizes} onChange={e=>setNewProduct({...newProduct,sizes:e.target.value})}/><input className="field" type="number" min="0" placeholder="Opening stock per size" value={newProduct.stock} onChange={e=>setNewProduct({...newProduct,stock:e.target.value})}/><button className="btn" type="submit">Create product</button></form></div>}
       {tab==="Inventory"&&<div className="card admin-panel"><h2 className="serif">Size-level stock</h2><div className="inventory-adjust"><select className="field" value={selectedVariant} onChange={e=>setSelectedVariant(e.target.value)}><option value="">Choose a product size</option>{inventory.map(v=><option key={v.variant_id} value={v.variant_id}>{v.name} · {v.size} · {v.stock} in stock</option>)}</select><input className="field" type="number" value={stockChange} onChange={e=>setStockChange(e.target.value)} placeholder="Change (+/-)"/><input className="field" value={reason} onChange={e=>setReason(e.target.value)} placeholder="Reason"/><button className="btn" onClick={()=>void adjustStock()}>Adjust stock</button></div>{inventory.map(v=><div className="admin-list-row" key={v.variant_id}><div><b>{v.name} · {v.size}</b><p className="muted">{v.sku} · {v.barcode}</p></div><strong>{v.stock}</strong></div>)}</div>}
       {tab==="Orders"&&<div className="admin-columns"><section className="card admin-panel"><h2 className="serif">All orders</h2>{orders.map(o=><button className="admin-order-select" key={o.id} onClick={()=>{setSelectedOrder(o.id);setOrderStatus(o.status);setTracking(o.tracking_code||"");}}><b>{o.order_number}</b><span className="status">{o.status}</span><small>{o.customer_name} · {o.payment_status}</small></button>)}</section><section className="card admin-panel"><h2 className="serif">Order workspace</h2>{activeOrder?<><p className="eyebrow muted">{activeOrder.order_number}</p><h3>{activeOrder.customer_name}</h3><p className="muted">{activeOrder.customer_email}</p><p>₹{(Number(activeOrder.amount_paise)/100).toLocaleString("en-IN")} · {activeOrder.payment_status}</p><p className="muted">{activeOrder.items.map(i=>i.name+" · "+i.size+" × "+i.quantity).join(", ")}</p><label>Status<select className="field" value={orderStatus} onChange={e=>setOrderStatus(e.target.value)}>{["PLACED","CONFIRMED","PROCESSING","PACKED","SHIPPED","OUT_FOR_DELIVERY","DELIVERED","CANCELLED"].map(s=><option key={s}>{s}</option>)}</select></label><label>Tracking code<input className="field" value={tracking} onChange={e=>setTracking(e.target.value)} placeholder="Courier tracking number"/></label><button className="btn" onClick={()=>void updateOrder()}>Save order update</button></>:<p className="muted">Select an order.</p>}</section></div>}
+      {tab==="Customers"&&<section className="card admin-panel"><h2 className="serif">Customer directory</h2>{customers.map(customer=><div className="admin-list-row" key={customer.id}><div><b>{customer.name}</b><p className="muted">{customer.email} · Joined {new Date(customer.joined_at).toLocaleDateString("en-IN")}</p></div><span className="status">{customer.order_count} orders</span><strong>₹{(Number(customer.lifetime_paid_paise)/100).toLocaleString("en-IN")}</strong></div>)}</section>}
       {tab==="Barcode"&&<section className="card admin-panel barcode-panel"><p className="eyebrow">Product identification</p><h2 className="serif">Barcode desk.</h2><p className="muted">Scan with your device camera or enter a barcode / SKU manually.</p><div className="barcode-search"><input className="field" value={barcode} onChange={e=>setBarcode(e.target.value)} onKeyDown={e=>e.key==="Enter"&&void lookupBarcode()} placeholder="Scan or enter barcode / SKU"/><button className="btn" onClick={()=>void lookupBarcode()}>Look up</button><button className="btn" type="button" onClick={()=>setScanner(v=>!v)}>{scanner?"Stop camera":"Use camera"}</button></div>{scanner&&<video ref={videoRef} className="barcode-video" autoPlay muted playsInline/>}{barcodeResult&&barcodeResult.map(v=><div className="admin-list-row" key={v.variant_id}><div><b>{v.name} · {v.size}</b><p className="muted">{v.sku} · {v.barcode}</p></div><strong>{v.stock} in stock</strong></div>)}{barcodeProduct&&<div className="barcode-label"><p className="eyebrow">GURNOOR / PRODUCT LABEL</p><b>{barcodeProduct.name} · {barcodeProduct.size}</b><svg ref={barcodeSvgRef}/><p>{barcodeProduct.sku} · {barcodeProduct.barcode}</p><button className="btn" onClick={()=>window.print()}>Print barcode label</button></div>}</section>}
     </div>
   </main>;
