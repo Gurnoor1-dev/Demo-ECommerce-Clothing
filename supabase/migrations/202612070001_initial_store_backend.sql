@@ -116,3 +116,10 @@ select p.id,v.size,v.stock from (values
 ('canvas-tote','One size',25)
 ) as v(slug,size,stock) join public.products p on p.slug=v.slug
 on conflict(product_id,size) do nothing;
+
+-- Cover foreign-key lookups used by admin audit, order and inventory screens.
+create index if not exists audit_logs_actor_user_idx on public.audit_logs(actor_user_id);
+create index if not exists inventory_movements_actor_user_idx on public.inventory_movements(actor_user_id);
+create index if not exists inventory_movements_order_idx on public.inventory_movements(order_id);
+create index if not exists order_items_product_idx on public.order_items(product_id);
+create index if not exists order_items_variant_idx on public.order_items(variant_id);
