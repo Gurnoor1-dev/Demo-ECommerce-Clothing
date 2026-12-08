@@ -1,6 +1,8 @@
 import { betterAuth } from "better-auth";
+import { emailOTP } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { Pool } from "pg";
+import { sendVerificationCodeEmail } from "@/lib/email";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -29,6 +31,7 @@ export const auth = betterAuth({
   ],
   emailAndPassword: {
     enabled: true,
+    requireEmailVerification: true,
     minPasswordLength: 12,
     maxPasswordLength: 128,
   },
@@ -73,5 +76,18 @@ export const auth = betterAuth({
   advanced: {
     useSecureCookies: process.env.NODE_ENV === "production",
   },
-  plugins: [nextCookies()],
+  plugins: [
+    emailOTP({
+      otpLength: 6,
+      expiresIn: 5 * 60,
+      allowedAttempts: 5,
+      sendVerificationOnSignUp: true,
+      overrideDefaultEmailVerification: true,
+      storeOTP: "hashed",
+      async sendVerificationOTP({ email, otp, type }) {
+        await sendVerificationCodeEmail({ email, otp, type });
+      },
+    }),
+    nextCookies(),
+  ],
 });
